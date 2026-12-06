@@ -1,6 +1,6 @@
-# Walton E-Commerce
+﻿# Walton E-Commerce
 
-A responsive, single-vendor Walton storefront and administration app built to the requirements in [`docs/WALTON_ECOMMERCE_SRS_ERD.docx`](docs/WALTON_ECOMMERCE_SRS_ERD.docx). The store has one catalogue and one super admin team; there are no seller accounts, vendor dashboards, commissions, or multi-vendor flows.
+A responsive, single-vendor Walton storefront and administration app. The store has one catalogue and one super admin team; there are no seller accounts, vendor dashboards, commissions, or multi-vendor flows.
 
 ## Technology
 
@@ -94,4 +94,7 @@ Run these from the relevant folder:
 | `backend` | `npm start` | Start the API directly |
 | `backend` | `npm run seed:demo` | Seed demo categories/products and configured super admin |
 
-The project specification is the SRS/ERD document under `docs/`.
+## Documentation
+
+- [Software Requirements Specification](docs/walton_ecommerce_srs.docx)
+- [Entity Relationship Diagram and data model](docs/walton_ecommerce_erd.docx)
