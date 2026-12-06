@@ -1,35 +1,50 @@
-﻿# Walton E-Commerce
+# Walton E-Commerce
 
-A responsive, single-vendor Walton storefront and administration app. The store has one catalogue and one super admin team; there are no seller accounts, vendor dashboards, commissions, or multi-vendor flows.
+A modern Walton E-Commerce web application built with the MERN stack (MongoDB, Express.js, React.js, and Node.js). It brings product browsing, customer accounts, a shopping cart and wishlist, Cash on Delivery checkout, order management, and a centralized super-admin dashboard into one responsive storefront for a single retail business.
 
-## Technology
+## Business model
 
-- **Frontend:** React 19, Vite 8, React Router, Tailwind CSS 4, Axios
-- **Backend:** Node.js 20+, Express 5, REST API, Zod validation, JWT access/refresh tokens in HttpOnly cookies
-- **Database:** MongoDB with Mongoose
-- **Security:** bcrypt password hashing, role-protected admin endpoints, API rate limits, Helmet, CORS, request validation
-- **Commerce:** BDT, Bangladesh addresses, server-calculated checkout totals, stock reservation, COD, order status history
+The Walton store operates one shared catalogue and one order operation. The super admin has access to all store-management capabilities, while authorized admins support day-to-day operations through the same protected administration workspace. Every product, promotion, and order belongs to the store.
+
+## Technology stack
+
+| Layer | Technologies | Responsibility |
+| --- | --- | --- |
+| Storefront | React 19, Vite 8, React Router 7, Redux Toolkit, Tailwind CSS 4, Axios | Responsive customer experience and admin interface |
+| API | Node.js 20+, Express 5, REST, Zod | Versioned business API and request validation |
+| Data | MongoDB, Mongoose 9 | Catalogue, accounts, carts, orders, and operational records |
+| Authentication and security | JWT access/refresh tokens in HttpOnly cookies, bcryptjs, Helmet, CORS, rate limiting | Session security, password hashing, and protected operations |
+| Integrations | Cloudinary, Nodemailer, Stripe, courier service adapter | Optional media, email, payment, and delivery integrations; provider setup is required before production use |
+| Locale | Bangladesh addresses, BDT, Asia/Dhaka for local development | Store currency and delivery context |
+
+## Core capabilities
+
+- Product catalogue with category navigation, search, product options, images, specifications, stock, and pricing.
+- Customer registration and sign-in, profile and saved addresses, wishlist, cart, order history, and eligible product reviews.
+- COD checkout with server-calculated totals, coupon validation, stock checks, delivery fee calculation, and purchase-time order snapshots.
+- Admin workspace for products, categories, stock, orders, customers, reviews, coupons, dashboard metrics, inventory movements, and audit logs.
+- Role-protected administrative API routes and customer ownership checks.
 
 ## Run locally on Windows
 
-Install Node.js 20 or newer and MongoDB Community Server, then start the MongoDB Windows service. MongoDB Atlas also works; use its connection URI instead of the local URI below.
+Requirements: Node.js 20 or newer and a reachable MongoDB instance. MongoDB Community Server or MongoDB Atlas can be used.
 
 ### 1. Configure and start the API
 
 ```powershell
 cd backend
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm install
 ```
 
-Edit `backend/.env`: set `MONGODB_URI` to a reachable local MongoDB or your real MongoDB Atlas connection URI. For local MongoDB, the example URI is ready to use once the MongoDB service is installed and running. If `backend/.env` already exists, add or update the documented values rather than overwriting it. Set unique random `JWT_SECRET` and `JWT_REFRESH_SECRET` values. To create the first super admin, set `ADMIN_NAME`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` (at least 12 characters).
+Edit `backend/.env`. Set `MONGODB_URI`, unique random `JWT_SECRET` and `JWT_REFRESH_SECRET` values, and the initial `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` (at least 12 characters for the seeded administrator).
 
 ```powershell
-npm install
 npm run seed:demo
 npm run dev
 ```
 
-The seed command adds five Walton product categories, clearly marked sample catalogue items, and the super admin if credentials are configured. It is safe to rerun for these sample records. It does not delete existing products or customer data. The API listens at `http://localhost:5000`; MongoDB must be reachable or the API exits with a connection error. Check `http://localhost:5000/api/v1/health` for API/database status. `npm start` runs the API without the development watcher.
+The demo seed creates sample categories and clearly identified sample products, and creates the configured initial admin account when credentials are provided. It can be rerun for these sample records and does not delete existing customer or product data. The API listens on `http://localhost:5000`; health and database status are available at `http://localhost:5000/api/v1/health`. Use `npm start` to run without the development watcher.
 
 ### 2. Start the storefront
 
@@ -42,59 +57,52 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL, usually `http://localhost:5173`. The repository includes a VS Code workspace setting that opens new Windows terminals as Command Prompt so `npm run dev` does not hit PowerShell's `npm.ps1` execution-policy error. If a PowerShell terminal is already open, open a new terminal or reload the VS Code window.
+Open the Vite URL, usually `http://localhost:5173`. If PowerShell blocks `npm.ps1`, use a Command Prompt terminal or configure the terminal to use `cmd.exe`.
 
-## Accounts and pages
+## Application routes
 
-- Storefront: `/`
-- Catalogue: `/products`
-- Customer sign-in / registration: `/login` and `/register`
-- Admin sign-in: `/admin/login` (uses the configured `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`)
-- Customer account, saved addresses and profile: `/profile`
-- Order history and tracking: `/orders`
-- Super admin dashboard: `/admin`
+| Page | Route |
+| --- | --- |
+| Storefront | `/` |
+| Product catalogue | `/products` |
+| Customer sign-in and registration | `/login`, `/register` |
+| Customer profile and saved addresses | `/profile` |
+| Customer orders and tracking | `/orders` |
+| Admin sign-in | `/admin/login` |
+| Admin dashboard | `/admin` |
 
-New registrations are customers. Admin accounts are never created by public registration; set the admin credentials in `backend/.env` and run `npm run seed:demo`. Admin routes also verify the role in the API. The `/admin/login` page sends authorized admin users to the dashboard.
-
-Customer pages render inside the same storefront shell, so the Walton header and footer remain in place while the customer page body changes. Admin login and the super-admin dashboard use a separate management panel with sidebar navigation and no storefront header or footer.
-
-Authenticated carts are saved in MongoDB. Prices and stock are checked again when an order is placed. Product variants can be maintained in the admin product form as a JSON array containing option SKU, stock, price, and attributes.
-
-## Implemented commerce behavior
-
-- Walton-branded public catalogue for televisions, refrigerators, mobile phones, air conditioners, and home appliances.
-- Search, category filters, product details, cart, wishlist, registration/login, profile, and customer order history.
-- Admin-protected product/category/order/customer/review/coupon endpoints and dashboard summary.
-- Checkout validates products, variants and quantities on the API, uses database prices, checks and reserves stock atomically per product option, applies valid coupons, snapshots purchased product/address details, and records order status history.
-- Customer/admin order status transitions are checked by the backend. Eligible cancellations restore stock. Stock movements and important admin actions are recorded for audit.
-- Cash on Delivery is enabled. Online payment options remain disabled until a provider, credentials, and verified webhook flow are selected and implemented.
-- Banner/store settings screens, password reset and email verification, email/SMS notifications, courier APIs, and a payment gateway remain extension work or configurable integrations.
-
-## Catalogue and brand content
-
-The seeded prices, model labels, descriptions, and images are demonstration data, not confirmed Walton product listings. Replace them with authorized product information and brand assets before publishing. No official logo asset is bundled. Use only brand materials you are authorized to use. Product image URLs can be managed through the admin product endpoint; Cloudinary settings are optional.
-
-## Environment files
-
-Keep `.env` files private; they are git-ignored. `backend/.env.example` documents MongoDB, JWT, super admin, optional image storage, and email settings. `frontend/.env.example` sets the API base URL. Never commit real database credentials, passwords, JWT secrets, or payment credentials.
-
-## API
-
-Versioned routes use `/api/v1`. Main groups include `/auth`, `/products`, `/categories`, `/orders`, `/wishlist`, `/profile`, and protected `/admin` endpoints. API responses use `{ success, message?, data }`; health status is available at `/api/v1/health`.
+Public registration creates customer accounts only. Create the initial privileged account through the environment configuration and seed command. Administrative endpoints independently enforce the account role.
 
 ## Development commands
 
-Run these from the relevant folder:
+Run each command from its listed project folder.
 
 | Folder | Command | Purpose |
 | --- | --- | --- |
 | `frontend` | `npm run dev` | Start the Vite development server |
-| `frontend` | `npm run build` | Create the production build |
+| `frontend` | `npm run build` | Build the storefront for production |
+| `frontend` | `npm run lint` | Lint the frontend |
 | `backend` | `npm run dev` | Start the API with nodemon |
 | `backend` | `npm start` | Start the API directly |
-| `backend` | `npm run seed:demo` | Seed demo categories/products and configured super admin |
+| `backend` | `npm run lint` | Lint the API |
+| `backend` | `npm test` | Run backend automated tests |
+| `backend` | `npm run seed:demo` | Seed demo catalogue data and configured admin |
+| `backend` | `npm run check:demo` | Check seeded demo data |
 
-## Documentation
+## API and configuration
+
+The REST API is versioned under `/api/v1`. Main route groups include `/auth`, `/products`, `/categories`, `/cart`, `/orders`, `/wishlist`, `/profile`, `/newsletter`, and protected `/admin` endpoints. Responses follow `{ success, message?, data }`.
+
+The backend environment example documents the database, JWT, admin bootstrap, delivery fees, and optional integration settings. The frontend environment example sets the API base URL. Keep `.env` files private; never commit database credentials, passwords, JWT secrets, storage keys, or payment credentials.
+
+## Operational notes
+
+- Cash on Delivery is the only enabled checkout method. Payment model values for Stripe, SSLCommerz, bKash, and Nagad do not indicate a production-ready gateway. Enable a provider only after configuration, server-side verification, and webhook handling are implemented and verified.
+- Seeded product names, descriptions, prices, model labels, and images are demonstration content. Replace them with approved catalogue information and authorized brand assets before launch.
+- Delivery fees are configurable through environment variables. Confirm delivery coverage, charges, return policy, production domain, and operational contact details before deployment.
+- Email/SMS delivery, courier integrations, password reset and email verification delivery, payment gateway checkout, and expanded storefront content settings require additional configuration or implementation.
+
+## Project documentation
 
 - [Software Requirements Specification](docs/walton_ecommerce_srs.docx)
-- [Entity Relationship Diagram and data model](docs/walton_ecommerce_erd.docx)
+- [Entity Relationship Diagram and Data Model](docs/walton_ecommerce_erd.docx)
