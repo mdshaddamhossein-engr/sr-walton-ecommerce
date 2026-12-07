@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { api } from '../services/api.js';
 import ProductCard from '../components/ProductCard.jsx';
+import ProductCarousel from '../components/ProductCarousel.jsx';
 import { demoCategories, demoProducts } from '../data/demoProducts.js';
 
 const money = value => `\u09F3${Number(value || 0).toLocaleString('en-BD')}`;
@@ -10,6 +11,7 @@ const money = value => `\u09F3${Number(value || 0).toLocaleString('en-BD')}`;
 export default function ProductsPage() {
     const [params, setParams] = useSearchParams();
     const [products, setProducts] = useState([]);
+    const [catalogRecommendations, setCatalogRecommendations] = useState(demoProducts);
     const [categories, setCategories] = useState(demoCategories);
     const [pagination, setPagination] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -19,6 +21,14 @@ export default function ProductsPage() {
     const [minPrice, setMinPrice] = useState(params.get('minPrice') || '');
     const [maxPrice, setMaxPrice] = useState(params.get('maxPrice') || '');
     const page = Number(params.get('page') || 1);
+
+    useEffect(() => {
+        let active = true;
+        api.get('/products?limit=40&sort=-soldCount').then(response => {
+            if (active && response.data.data.items.length) setCatalogRecommendations(response.data.data.items);
+        }).catch(() => { if (active) setCatalogRecommendations(demoProducts); });
+        return () => { active = false; };
+    }, []);
 
     useEffect(() => {
         setSearch(params.get('search') || '');
@@ -87,6 +97,9 @@ export default function ProductsPage() {
         setParams(params.get('sort') ? { sort: params.get('sort') } : {});
     };
     const hasFilters = ['search', 'category', 'brand', 'minPrice', 'maxPrice'].some(key => params.has(key));
+    const relatedCandidates = catalogRecommendations.filter(product => !params.get('category') || (product.category?.slug || product.categorySlug) === params.get('category'));
+    const unseenRelatedProducts = relatedCandidates.filter(product => !products.some(current => current._id === product._id));
+    const relatedProducts = (unseenRelatedProducts.length ? unseenRelatedProducts : relatedCandidates).slice(0, 8);
 
     return <main className="mx-auto max-w-[1440px] px-5 py-8 md:px-8 md:py-10 lg:px-10"><div className="mb-7"><p className="text-sm font-bold text-[#c8102e]">Walton store</p><h1 className="mt-1 text-3xl font-black md:text-4xl">{params.get('search') ? `Search: ${params.get('search')}` : 'Home appliances & technology'}</h1><p className="mt-2 text-slate-500">Find the right Walton product by category, brand or price.</p></div>
         <div className="grid items-start gap-7 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-9">
@@ -105,5 +118,6 @@ export default function ProductsPage() {
                 {pagination?.pages > 1 && <div className="mt-10 flex justify-center gap-2">{Array.from({ length: pagination.pages }, (_, index) => index + 1).map(number => <button key={number} onClick={() => setParam('page', String(number))} className={`h-10 w-10 rounded-full ${number === page ? 'bg-[#082e2a] text-white' : 'bg-white'}`}>{number}</button>)}</div>}
             </section>
         </div>
+        {relatedProducts.length > 0 && <div className="mt-8 overflow-hidden rounded-[2rem] border border-slate-100 bg-slate-50"><ProductCarousel products={relatedProducts} title="Related products" eyebrow={params.get('category') ? 'More from this category' : 'You might also like'} href={params.get('category') ? `/products?category=${params.get('category')}` : '/products?sort=-soldCount'} autoPlay={false} /></div>}
     </main>;
 }

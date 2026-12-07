@@ -12,12 +12,13 @@ export default function ProductCard({ product }) {
     const variants = (product.variants || []).filter(variant => variant.isActive !== false);
     const hasVariants = variants.length > 0;
     const stock = hasVariants ? variants.reduce((sum, variant) => sum + (variant.stock || 0), 0) : product.stock || 0;
+    const reviewCount = Number(product.reviewCount || 0);
     const discount = product.discountPrice && product.price ? Math.round((1 - product.discountPrice / product.price) * 100) : 0;
     const fallbackImage = product.category?.slug === 'air-conditioners' ? '/walton-ac-placeholder.svg' : '/walton-product-placeholder.svg';
 
-    return <article className="group flex h-full flex-col overflow-hidden rounded-[1.35rem] border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl">
-        <div className="relative aspect-[1.12/1] overflow-hidden bg-[#f2f3f2]">
-            <Link to={`/products/${product.slug}`} className="block h-full w-full"><img src={product.images?.[0]?.url || fallbackImage} onError={event => { event.currentTarget.src = fallbackImage; }} alt={product.images?.[0]?.alt || product.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" /></Link>
+    return <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white shadow-[0_8px_28px_rgba(15,23,42,0.045)] transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:shadow-[0_18px_40px_rgba(15,23,42,0.11)]">
+        <div className="relative aspect-[1.15/1] overflow-hidden bg-gradient-to-br from-[#f8fafc] via-white to-[#f1f5f9] p-3 sm:p-4">
+            <Link to={`/products/${product.slug}`} className="block h-full w-full"><img src={product.images?.[0]?.url || fallbackImage} onError={event => { event.currentTarget.src = fallbackImage; }} alt={product.images?.[0]?.alt || product.name} loading="lazy" className="h-full w-full object-contain mix-blend-multiply transition duration-500 group-hover:scale-[1.045]" /></Link>
             <span className={`absolute bottom-3 left-3 rounded-full px-3 py-1.5 text-[11px] font-extrabold shadow-sm ${stock ? 'bg-white/95 text-emerald-800' : 'bg-slate-900/90 text-white'}`}>{stock ? (stock <= 5 ? `Only ${stock} left` : 'In stock') : 'Out of stock'}</span>
             {discount > 0 && <span className="absolute left-3 top-3 rounded-full bg-[#c8102e] px-3 py-1.5 text-xs font-black text-white">-{discount}%</span>}
             <button onClick={() => toggleWishlist(product)} aria-label={liked ? 'Remove from wishlist' : 'Add to wishlist'} className={`absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-white/95 shadow-sm transition hover:scale-105 ${liked ? 'text-[#c8102e]' : 'text-slate-700'}`}><Heart size={19} fill={liked ? 'currentColor' : 'none'} /></button>
@@ -25,9 +26,9 @@ export default function ProductCard({ product }) {
         <div className="flex flex-1 flex-col p-4 sm:p-5">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#c8102e]">{product.brand || 'Walton'}{product.sku ? ` · ${product.sku}` : ''}</p>
             <Link to={`/products/${product.slug}`} className="mt-2"><h3 className="line-clamp-2 min-h-[3.25rem] text-sm font-extrabold leading-6 text-slate-900 transition group-hover:text-[#c8102e] sm:text-base">{product.name}</h3></Link>
-            <div className="mt-2 flex items-center gap-1.5 text-xs"><Star size={14} className="fill-amber-400 text-amber-400" /><b>{Number(product.averageRating || 0).toFixed(1)}</b><span className="text-slate-400">({product.reviewCount || 0} reviews)</span></div>
+            {reviewCount > 0 ? <div className="mt-2 flex items-center gap-1.5 text-xs"><Star size={14} className="fill-amber-400 text-amber-400" /><b>{Number(product.averageRating || 0).toFixed(1)}</b><span className="text-slate-400">({reviewCount} reviews)</span></div> : <p className="mt-2 text-xs text-slate-400">Be the first to review</p>}
             <div className="mt-auto pt-4"><div className="flex min-h-8 items-end gap-2"><span className="text-lg font-black tracking-tight text-slate-950">{money(price)}</span>{discount > 0 && <span className="pb-0.5 text-sm text-slate-400 line-through">{money(product.price)}</span>}</div>
-                <button disabled={!stock} onClick={() => hasVariants ? navigate(`/products/${product.slug}`) : addToCart(product)} className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-3 text-sm font-bold text-white transition hover:bg-[#c8102e] disabled:cursor-not-allowed disabled:bg-slate-300"><ShoppingCart size={17} strokeWidth={2.2} />{!stock ? 'Out of stock' : hasVariants ? 'Choose options' : 'Add to cart'}</button>
+                <button disabled={!stock} onClick={() => hasVariants ? navigate(`/products/${product.slug}`) : addToCart(product)} className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#c8102e] to-[#e45a35] px-3 text-sm font-bold text-white shadow-sm transition hover:brightness-95 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:bg-none"><ShoppingCart size={17} strokeWidth={2.2} />{!stock ? 'Out of stock' : hasVariants ? 'Choose options' : 'Add to cart'}</button>
             </div>
         </div>
     </article>;
