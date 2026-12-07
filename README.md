@@ -1,10 +1,10 @@
-# Walton E-Commerce
+# SR Walton E-Commerce
 
-A modern Walton E-Commerce web application built with the MERN stack (MongoDB, Express.js, React.js, and Node.js). It brings product browsing, customer accounts, a shopping cart and wishlist, Cash on Delivery checkout, order management, and a centralized super-admin dashboard into one responsive storefront for a single retail business.
+SR Walton E-Commerce is a modern web application built with the MERN stack (MongoDB, Express.js, React.js, and Node.js). It brings product browsing, customer accounts, a shopping cart and wishlist, Cash on Delivery checkout, order management, and a centralized super-admin dashboard into one responsive storefront for a single retail business.
 
 ## Business model
 
-The Walton store operates one shared catalogue and one order operation. The super admin has access to all store-management capabilities, while authorized admins support day-to-day operations through the same protected administration workspace. Every product, promotion, and order belongs to the store.
+The SR Walton store operates one shared catalogue and one order operation. The super admin has access to all store-management capabilities, while authorized admins support day-to-day operations through the same protected administration workspace. Every product, promotion, and order belongs to the store.
 
 ## Technology stack
 
@@ -104,5 +104,5 @@ The backend environment example documents the database, JWT, admin bootstrap, de
 
 ## Project documentation
 
-- [Software Requirements Specification](docs/walton_ecommerce_srs.docx)
-- [Entity Relationship Diagram and Data Model](docs/walton_ecommerce_erd.docx)
+- [Software Requirements Specification](docs/sr_walton_ecommerce_srs.docx)
+- [Entity Relationship Diagram and Data Model](docs/sr_walton_ecommerce_erd.docx)
